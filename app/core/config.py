@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     app_name: str = "pdf_chat"
     log_level: str = "INFO"
-    google_api_key: SecretStr = SecretStr("")
+    google_api_key: SecretStr | None = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
 
     gemini_model: str = "gemini-3.6-flash"

@@ -4,6 +4,11 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
+dependencies = [
+    "chromadb>=1.5.9",
+    "langchain-chroma>=1.2.0",
+    "langchain-google-genai>=4.6.1",
+]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 dependencies = [
