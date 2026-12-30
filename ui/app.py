@@ -1,4 +1,5 @@
-import mock_api as api  # later: import api_client as api
+#import mock_api as api  # later: import api_client as api
+import api_client as api
 import streamlit as st
 from api_client import ApiError
 
@@ -104,10 +105,18 @@ def upload_view(chat_id: int) -> None:
             st.error(str(e))
 
 
+CHAT_ENABLED = True  # set to True in module 2
+
+
 def chat_view(chat: dict) -> None:
     st.subheader(chat_title(chat))
     if chat.get("filename"):
         st.caption(f"📄 {chat['filename']}")
+
+    if not CHAT_ENABLED:
+        st.success("PDF processed. Chat comes in module 2.")
+        st.chat_input("Ask about this PDF", disabled=True)
+        return
 
     for message in api.get_messages(chat["id"]):
         role = "user" if message["role"] == "user" else "assistant"
@@ -133,7 +142,10 @@ def main() -> None:
         chat = next((c for c in chats if c["id"] == st.session_state.get("chat_id")), None)
 
         if chat is None:
-            st.info("Create or select a chat to start.")
+            if chats:
+                st.info("Create or select a chat to start.")
+            else:
+                st.info("No chats yet. Click **New chat** to create one, then upload a PDF.")
         elif chat["filename"] is None:
             upload_view(chat["id"])
         else:

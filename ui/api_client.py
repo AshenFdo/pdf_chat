@@ -1,6 +1,7 @@
+import time
 import httpx
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://127.0.0.1:8000"
 
 
 class ApiError(Exception):
@@ -9,7 +10,14 @@ class ApiError(Exception):
 
 def _request(method: str, path: str, **kwargs):
     try:
-        response = httpx.request(method, f"{BASE_URL}{path}", timeout=120, **kwargs)
+        start = time.perf_counter()
+        try:
+            response = httpx.request(method, f"{BASE_URL}{path}", timeout=120, **kwargs)
+        except httpx.HTTPError:
+            raise ApiError("Cannot reach the backend, or it took too long.")
+        finally:
+            print(f"{method} {path}: {time.perf_counter() - start:.2f}s")
+
     except httpx.HTTPError:
         raise ApiError("Cannot reach the backend, or it took too long.")
 
@@ -47,8 +55,9 @@ def upload_pdf(chat_id: int, filename: str, data: bytes) -> dict:
 
 
 def get_messages(chat_id: int) -> list[dict]:
-    return _request("GET", f"/chats/{chat_id}/messages")
+    return _request("GET", f"/messages/{chat_id}")
 
 
 def ask(chat_id: int, question: str) -> dict:
-    return _request("POST", f"/chats/{chat_id}/messages", json={"question": question})
+    return _request("POST", f"/messages/{chat_id}", json={"question": question})
+
